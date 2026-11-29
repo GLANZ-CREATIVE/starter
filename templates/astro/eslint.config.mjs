@@ -36,13 +36,30 @@ export default [
     },
   },
   {
+    files: ["src/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^\\.{1,2}/",
+              message: '相対パスではなく "@/"（src/）エイリアスでインポートする',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.astro"],
     rules: {
       "no-restricted-syntax": [
         "error",
         {
           selector: "JSXOpeningElement[name.name='br']",
-          message: "<br> は使わない。改行したい位置で <span> に分け、CSS で display: block（または inline-block）にする。詩など必要な箇所だけ eslint-disable で外す",
+          message:
+            "<br> は使わない。改行したい位置で <span> に分け、CSS で display: block（または inline-block）にする。詩など必要な箇所だけ eslint-disable で外す",
         },
         {
           selector: "JSXAttribute[name.name='style']",
