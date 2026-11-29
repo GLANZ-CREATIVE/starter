@@ -5,6 +5,8 @@ WordPress テーマ制作用のテンプレート。Vite でアセットをビ�
 ## 作業の流れ
 
 - 作業を終える前に `pnpm lint`（Prettier + Stylelint + ESLint。確認のみ）を実行する。指摘は `pnpm format` / `pnpm stylelint` / `pnpm eslint` で自動修正できる
+- 作業を終える前に `pnpm build` も実行する
+- 見た目を変えたら PC 幅と 375px 幅で確認し、横スクロールが出ないことを確かめる
 
 ## 開発環境
 
