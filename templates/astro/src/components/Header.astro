@@ -1,21 +1,19 @@
 ---
-interface Props {
-  siteName?: string;
-}
-
-const { siteName = "Astro Starter" } = Astro.props;
+import { site } from "@/data/site";
 ---
 
 <header class="header">
   <div class="header__inner">
     <a class="header__logo" href="/">
-      {siteName}
+      {site.name}
     </a>
     <nav class="header__nav" aria-label="グローバルナビゲーション">
       <ul class="header__nav-list">
-        <li>
-          <a href="/">ホーム</a>
-        </li>
+        {site.nav.map(({ label, href }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
       </ul>
     </nav>
   </div>

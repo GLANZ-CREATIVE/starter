@@ -1,16 +1,13 @@
 ---
-interface Props {
-  siteName?: string;
-}
+import { site } from "@/data/site";
 
-const { siteName = "Astro Starter" } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
   <div class="footer__inner">
     <small class="footer__copyright">
-      &copy; <time datetime={String(year)}>{year}</time> {siteName}
+      &copy; <time datetime={String(year)}>{year}</time> {site.name}
     </small>
   </div>
 </footer>

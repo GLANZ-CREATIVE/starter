@@ -22,7 +22,7 @@
 - カラー等のトークンは `theme.css` の `@theme` に定義する。`--color-accent` から `text-accent` や `bg-accent` などのユーティリティが生成される
 - `@theme` の変数は `:root` にも出力され、scoped `<style>` からも `var(--color-accent)` で参照できる。ただし、`src/` のどこでも使われていない変数は出力されない
 - 新しい色は既存の命名（`--color-*`）にそろえる
-- フォントは `font-sans`（Inter + Noto Sans JP）を使う
+- フォントは `font-sans`（Inter + Noto Sans JP）を使う。フォントの読み込みは `astro.config.mjs` の `fonts` で定義している
 
 ## ベース要素
 

@@ -13,6 +13,7 @@
 
 - カラー等のトークンは `theme.css` の `:root` に CSS 変数で定義し、`var(--…)` で参照する
 - 新しい色は既存の命名（`--color-*`）にそろえる
+- フォントは `var(--font-sans)`（Inter + Noto Sans JP）を使う。フォントの読み込みは `astro.config.mjs` の `fonts` で定義している
 
 ## スタイルの置き場所
 
