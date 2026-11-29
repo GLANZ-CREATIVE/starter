@@ -5,6 +5,7 @@ import { SEO } from "astro-seo";
 
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
+import { site } from "@/data/site";
 
 import "@/styles/global.css";
 
@@ -47,7 +48,7 @@ const ogImage = image ? new URL(image, Astro.site).toString() : undefined;
         },
         optional: {
           description,
-          siteName: "Astro Starter",
+          siteName: site.name,
           locale: "ja_JP",
         },
       }}
