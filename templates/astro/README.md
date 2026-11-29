@@ -48,18 +48,14 @@ pnpm install
 
 ```
 /
-├── public/
-├── src/
-│   ├── components/
-│   │   ├── Header.astro
-│   │   └── Footer.astro
-│   ├── layouts/
-│   │   └── BaseLayout.astro
-│   ├── pages/
-│   │   └── index.astro
-│   └── styles/
-│       └── global.css   # BaseLayout.astro が読み込む CSS の入口
-└── package.json
+├── docs/             # CSS の書き方などの手引き
+├── public/           # そのまま配信するファイル（favicon など）
+└── src/
+    ├── components/   # ヘッダー・フッターなどの部品
+    ├── data/         # サイト名・ナビゲーションなど、複数のページで使う値
+    ├── layouts/      # ページの外枠（<head> と共通の構造）
+    ├── pages/        # ページ。ファイルのパスが URL になる
+    └── styles/       # グローバル CSS とデザイントークン
 ```
 
 ## パスエイリアス
@@ -79,6 +75,17 @@ export default defineConfig({
   site: "https://example.com",
   // ...
 });
+```
+
+## サイト名とナビゲーションの変更
+
+`src/data/site.ts` の `name` と `nav` を変更してください。ヘッダー・フッター・OG のサイト名はここから読み込みます。
+
+```ts
+export const site = {
+  name: "Astro Starter",
+  nav: [{ label: "ホーム", href: "/" }],
+};
 ```
 
 ## CSS
