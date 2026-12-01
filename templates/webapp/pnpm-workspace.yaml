@@ -9,7 +9,7 @@ allowBuilds:
 catalogMode: prefer
 
 catalog:
-  "@cloudflare/vite-plugin": ^2.0.0-rc.3
+  "@cloudflare/vite-plugin": ^2.0.0-rc.6
   "@hono/zod-validator": ^0.9.1
   "@types/node": ^26.0.0
   "@types/react": ^19.3.0
