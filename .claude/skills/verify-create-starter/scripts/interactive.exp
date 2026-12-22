@@ -1,0 +1,30 @@
+#!/usr/bin/expect -f
+# 引数なしで展開コマンドを起動し、名前・テンプレート・CSS の方式を対話で答える。vcs interactive から呼ぶ
+lassign $argv cli name tdown cdown transcript
+log_file -noappend $transcript
+set timeout 30
+# 幅を与えないと PTY が 0 桁になり、clack が 1 文字ずつ折り返して照合できない
+set stty_init "columns 120 rows 40"
+spawn node $cli
+
+proc fail {msg} { puts "\nFAIL: $msg"; exit 1 }
+
+expect "プロジェクト名は？" {} timeout { fail "名前の質問が出ない" }
+# 初期値 my-site を消してから入力する
+send [string repeat "\x7f" 20]
+send "$name\r"
+
+expect "どのテンプレートで始めますか？" {} timeout { fail "テンプレートの質問が出ない" }
+for {set i 0} {$i < $tdown} {incr i} { send "\033\[B"; sleep 0.1 }
+send "\r"
+
+expect "CSS はどの方式で書きますか？" {} timeout { fail "CSS の質問が出ない" }
+for {set i 0} {$i < $cdown} {incr i} { send "\033\[B"; sleep 0.1 }
+send "\r"
+
+set timeout 900
+expect "準備ができました。" {} timeout { fail "展開が終わらない" } eof { fail "完了の表示の前に終了した" }
+expect eof
+lassign [wait] pid spawnid os_error code
+puts "\nexit=$code"
+exit $code

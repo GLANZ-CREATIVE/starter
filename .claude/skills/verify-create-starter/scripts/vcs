@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# create-starter を実物で動かして証拠を残すハーネス。使い方は ../SKILL.md
+set -euo pipefail
+
+SKILL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="$(git -C "$SKILL_DIR" rev-parse --show-toplevel)"
+: "${RUN_ID:?RUN_ID を設定してください（例: export RUN_ID=$(date +%Y%m%d-%H%M%S)）}"
+SCRATCH="${TMPDIR:-/tmp}"
+SCRATCH="${SCRATCH%/}/verify-create-starter/$RUN_ID"
+EVIDENCE="$REPO/.verify/create-starter/$RUN_ID"
+CLI="$REPO/packages/create-starter/index.js"
+
+usage() {
+  cat <<EOF
+vcs doctor                         この回の環境が動かす価値のある状態かを読むだけで確かめる
+vcs run <label> -- <CLI の引数...>  非対話（stdin なし）で展開コマンドを実行し、出力と終了コードを残す
+vcs interactive <label> <name> <template の下矢印回数> <css の下矢印回数>
+vcs cancel <label>                 対話の最初の質問で Ctrl-C を送り、中止の表示を残す
+vcs inspect <name>                 展開したプロジェクトの状態（git・name・差分の指示書・フック）を残す
+vcs serve <name> <port>            展開したプロジェクトの pnpm dev を起動し、/ の応答を残す
+vcs stop <name>                    serve で起動した dev サーバーを止める
+vcs cleanup                        この回が作ったサーバーと一時フォルダを消す（証拠は残す）
+scratch:  $SCRATCH
+evidence: $EVIDENCE
+EOF
+}
+
+ev() { mkdir -p "$EVIDENCE/$1"; echo "$EVIDENCE/$1"; }
+
+# リポジトリの .mise.toml の Node / pnpm で、cwd は scratch のまま実行する。
+# mise exec -C は cwd も移すので、そのまま使うと展開先がリポジトリ直下になる
+in_scratch() {
+  mkdir -p "$SCRATCH"
+  CREATE_STARTER_LOCAL_DIR="$REPO" mise exec -C "$REPO" -- sh -c 'cd "$0" && exec "$@"' "$SCRATCH" "$@"
+}
+
+doctor() {
+  local bad=0
+  echo "repo:     $REPO"
+  echo "HEAD:     $(git -C "$REPO" rev-parse --short HEAD) ($(git -C "$REPO" rev-parse --abbrev-ref HEAD))"
+  echo "変更中:   $(git -C "$REPO" status --porcelain | wc -l | tr -d ' ') ファイル（展開されるのは作業ツリーの内容）"
+  local stray
+  for stray in $(git -C "$REPO" ls-files --others --exclude-standard --directory | grep '/$' || true); do
+    [ -d "$REPO/$stray/.git" ] && { echo "混入:     $REPO/$stray は展開物（.git あり）。リポジトリの外へ移す"; bad=1; }
+  done
+  echo "node:     $(mise exec -C "$REPO" -- node --version 2>&1)"
+  echo "pnpm:     $(mise exec -C "$REPO" -- pnpm --version 2>&1)"
+  if [ -d "$REPO/packages/create-starter/node_modules/@clack/prompts" ]; then
+    echo "CLI 依存: ok"
+  else
+    echo "CLI 依存: なし → リポジトリ直下で mise exec -- pnpm install --frozen-lockfile"; bad=1
+  fi
+  if git config user.name >/dev/null && git config user.email >/dev/null; then echo "git 利用者: ok"; else echo "git 利用者: 未設定（展開の最後の commit が失敗する）"; bad=1; fi
+  command -v expect >/dev/null && echo "expect:   ok" || { echo "expect:   なし（interactive / cancel が使えない）"; }
+  echo "scratch:  $SCRATCH $([ -d "$SCRATCH" ] && echo '(あり)' || echo '(未作成)')"
+  echo "evidence: $EVIDENCE"
+  for pidfile in "$SCRATCH"/*.pid; do
+    [ -e "$pidfile" ] || continue
+    local name port pid
+    name="$(basename "$pidfile" .pid)"; read -r pid port <"$pidfile"
+    if kill -0 "$pid" 2>/dev/null; then
+      local code; code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/" || true)"
+      echo "server:   $name pid=$pid port=$port http=$code"
+    else
+      echo "server:   $name pid=$pid は止まっている（vcs stop $name で記録を消す）"
+    fi
+  done
+  return $bad
+}
+
+run_cli() {
+  local label="$1"; shift
+  [ "${1:-}" = "--" ] && shift
+  local out; out="$(ev "$label")"
+  printf '%q ' "(cwd=$SCRATCH)" node "$CLI" "$@" >"$out/command.txt"; echo >>"$out/command.txt"
+  set +e
+  in_scratch node "$CLI" "$@" </dev/null >"$out/stdout.txt" 2>"$out/stderr.txt"
+  local code=$?
+  set -e
+  echo "$code" >"$out/exit-code.txt"
+  # スピナーのコマ送りで長くなるので、末尾だけ見せる。全文は証拠のファイルにある
+  tail -n 15 "$out/stdout.txt"
+  cat "$out/stderr.txt"
+  echo "exit=$code  evidence=$out"
+}
+
+interactive() {
+  local label="$1" name="$2" tdown="$3" cdown="$4"
+  local out; out="$(ev "$label")"
+  in_scratch expect "$SKILL_DIR/scripts/interactive.exp" "$CLI" "$name" "$tdown" "$cdown" "$out/transcript.txt"
+}
+
+cancel() {
+  local label="$1"
+  local out; out="$(ev "$label")"
+  in_scratch expect "$SKILL_DIR/scripts/cancel.exp" "$CLI" "$out/transcript.txt"
+}
+
+inspect() {
+  local name="$1" dir="$SCRATCH/$1"
+  [ -d "$dir" ] || { echo "$dir がありません"; return 1; }
+  local out; out="$(ev "$name")"
+  {
+    echo "## git log"; git -C "$dir" log --format='%h %an%n%s%n%b'
+    echo "## git status --porcelain（空なら展開物はすべてコミット済み）"; git -C "$dir" status --porcelain
+    echo "## package.json の name"; node -e 'console.log(require(process.argv[1]).name)' "$dir/package.json"
+    echo "## .variant.json（残っていてはいけない）"; [ -e "$dir/.variant.json" ] && echo "残っている" || echo "なし"
+    echo "## reset.css"; find "$dir" -name reset.css -not -path '*/node_modules/*' | sed "s|$dir/||"; echo "(ここまで)"
+    echo "## pre-commit フック"; [ -e "$dir/.git/hooks/pre-commit" ] && echo "あり" || echo "なし"
+    echo "## node_modules"; [ -d "$dir/node_modules" ] && echo "あり" || echo "なし"
+    echo "## 追跡ファイル"; git -C "$dir" ls-files | grep -v '^pnpm-lock.yaml$' | head -100
+  } | tee "$out/inspect.txt"
+}
+
+serve() {
+  local name="$1" port="$2" dir="$SCRATCH/$1"
+  [ -d "$dir" ] || { echo "$dir がありません"; return 1; }
+  [ -e "$SCRATCH/$name.pid" ] && { echo "$name はすでに起動しています（vcs doctor で確認）"; return 1; }
+  if curl -s -o /dev/null "http://localhost:$port/"; then echo "port $port は別のプロセスが使っています"; return 1; fi
+  local out; out="$(ev "$name")"
+  set -m
+  # BROWSER=none: vite.config.js の server.open がブラウザを開かないようにする
+  (cd "$dir" && BROWSER=none exec mise exec -- pnpm dev --port "$port" >"$out/dev.log" 2>&1) &
+  local pid=$!
+  set +m
+  echo "$pid $port" >"$SCRATCH/$name.pid"
+  for _ in $(seq 1 60); do
+    if [ "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/" || true)" = 200 ]; then
+      curl -s -D "$out/index.headers.txt" -o "$out/index.html" "http://localhost:$port/"
+      echo "ready: http://localhost:$port/  pid=$pid  evidence=$out"
+      return 0
+    fi
+    kill -0 "$pid" 2>/dev/null || { echo "dev サーバーが終了しました"; cat "$out/dev.log"; rm -f "$SCRATCH/$name.pid"; return 1; }
+    sleep 1
+  done
+  echo "60 秒待っても 200 が返りません"; cat "$out/dev.log"; return 1
+}
+
+stop() {
+  local pidfile="$SCRATCH/$1.pid"
+  [ -e "$pidfile" ] || { echo "$1 の記録はありません"; return 0; }
+  local pid port; read -r pid port <"$pidfile"
+  # serve が set -m で起動したので pid がプロセスグループ。pnpm の子の vite / astro もまとめて止める
+  kill -TERM -- "-$pid" 2>/dev/null || true
+  for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+  kill -KILL -- "-$pid" 2>/dev/null || true
+  rm -f "$pidfile"
+  echo "stopped $1 (pid=$pid port=$port)"
+}
+
+cleanup() {
+  for pidfile in "$SCRATCH"/*.pid; do
+    [ -e "$pidfile" ] && stop "$(basename "$pidfile" .pid)"
+  done
+  rm -rf "$SCRATCH"
+  echo "removed $SCRATCH"
+  echo "evidence kept: $EVIDENCE"
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  doctor) doctor ;;
+  run) run_cli "$@" ;;
+  interactive) interactive "$@" ;;
+  cancel) cancel "$@" ;;
+  inspect) inspect "$@" ;;
+  serve) serve "$@" ;;
+  stop) stop "$@" ;;
+  cleanup) cleanup ;;
+  *) usage; [ -z "$cmd" ] || exit 2 ;;
+esac
