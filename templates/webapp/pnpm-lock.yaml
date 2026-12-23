@@ -186,8 +186,8 @@ catalogs:
       specifier: ^1.2.0
       version: 1.2.0
     hono:
-      specifier: ^4.13.19
-      version: 4.13.19
+      specifier: ^4.13.26
+      version: 4.13.28
     react:
       specifier: ^19.3.1
       version: 19.3.1
@@ -228,13 +228,13 @@ importers:
     dependencies:
       '@hono/zod-validator':
         specifier: 'catalog:'
-        version: 0.9.1(hono@4.13.19)(zod@4.6.7)
+        version: 0.9.1(hono@4.13.28)(zod@4.6.7)
       '@repo/core':
         specifier: workspace:*
         version: link:../../packages/core
       hono:
         specifier: 'catalog:'
-        version: 4.13.19
+        version: 4.13.28
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -253,7 +253,7 @@ importers:
         version: link:../../packages/ui
       hono:
         specifier: 'catalog:'
-        version: 4.13.19
+        version: 4.13.28
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1527,8 +1527,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  hono@4.13.19:
-    resolution: {integrity: sha512-KmXvQAXwcAHV+muzbIwoJ23niEB5nMoDVr9WcRkU8mvjUECm/1+7v4Jgp7P7a+H6MLFrh+vXrGonGrGS+RQfkA==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
 
   js-tokens@4.0.0:
@@ -2055,9 +2055,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/zod-validator@0.9.1(hono@4.13.19)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@4.13.28)(zod@4.6.7)':
     dependencies:
-      hono: 4.13.19
+      hono: 4.13.28
       zod: 4.6.7
 
   '@img/colour@1.1.0': {}
@@ -2750,7 +2750,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  hono@4.13.19: {}
+  hono@4.13.28: {}
 
   js-tokens@4.0.0: {}
 
