@@ -9,22 +9,24 @@ allowBuilds:
 catalogMode: prefer
 
 catalog:
-  "@cloudflare/vite-plugin": ^2.2.0
-  "@hono/zod-validator": ^0.9.1
+  "@cloudflare/vite-plugin": ^2.2.3
+  "@hono/zod-validator": ^0.9.3
   "@tailwindcss/vite": ^4.3.5
-  "@types/node": ^26.0.0
-  "@types/react": ^19.3.0
+  "@types/node": ^26.6.12
+  "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
-  "@vitejs/plugin-react": ^6.3.0
-  cf: ^1.2.0
-  hono: ^4.13.19
+  "@vitejs/plugin-react": ^6.4.0
+  cf: ^1.4.0
+  hono: ^4.13.26
   react: ^19.3.1
   react-dom: ^19.3.1
   tailwindcss: ^4.3.5
-  typescript: ^7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
-  vite-plus: 1.7.0
+  typescript: ^7.1.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
   zod: ^4.6.7
 
 overrides:
   vite@*: "catalog:"
+  # ws は miniflare などの間接依存。既知脆弱性の patched 版へ上げる。上流が更新されたら削除してよい
+  ws: ">=8.23.4 <9"
