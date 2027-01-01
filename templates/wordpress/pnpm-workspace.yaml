@@ -25,6 +25,10 @@ allowBuilds:
 # 2. `pkg@1:` のようなキーは「どの依存元にマッチさせるか」のフィルタでしかなく、
 #    その版を誰も要求しなくなると黙って無効化される。実際 brace-expansion@1/@2 が
 #    死にキーになり 5.0.8（脆弱）へ浮上していた。バージョン指定なしを既定とする。
+#
+# glob@10（rimraf 5 の依存）は patched 版が 15 系にしかないため、例外としてメジャーを跨ぐ。
+# 15 で消えたのは stream 系の API だけで、rimraf 5 が使う glob / globSync は残っている。
+# glob@7（npm-packlist）は脆弱性の範囲外なので触らない。
 overrides:
   minimatch: ">=3.1.4 <11"
   serialize-javascript: ">=7.0.5 <8"
@@ -36,8 +40,11 @@ overrides:
   body-parser@1: ">=1.20.6 <3"
   brace-expansion: ">=5.0.9 <6"
   fast-uri: ">=4.1.2 <5"
-  js-yaml@3: ">=3.15.1 <4"
-  js-yaml@4: ">=4.3.1 <5"
+  js-yaml@3: ">=3.15.3 <4"
+  js-yaml@4: ">=4.3.3 <5"
+  ws@7: ">=7.5.16 <8"
+  ws@8: ">=8.23.4 <9"
+  glob@10: ">=15.0.14 <16"
   ip-address: ">=10.3.1 <11"
   postcss: ">=8.5.23 <9"
   qs: ">=6.16.0 <7"

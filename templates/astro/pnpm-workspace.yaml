@@ -2,3 +2,11 @@
 allowBuilds:
   esbuild: false
   lefthook: false
+
+# markuplint・cosmiconfig の間接依存に残る既知脆弱性を patched 版へ強制更新する。上流が更新されたら削除してよい。
+# glob は patched 版が 15 系にしかないため、メジャーを跨ぐ。15 で消えたのは stream 系の API だけで、markuplint が使う glob() は残っている。
+# js-yaml は 4 系と 5 系が同居するので、4 系だけに絞る。
+# 範囲は必ず上限（<N）付きで書く（メジャー版を黙って越えないように）。
+overrides:
+  glob: ">=15.0.14 <16"
+  js-yaml@4: ">=4.3.3 <5"

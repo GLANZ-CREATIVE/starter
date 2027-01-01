@@ -26,3 +26,5 @@ catalog:
 
 overrides:
   vite@*: "catalog:"
+  # ws は miniflare などの間接依存。既知脆弱性の patched 版へ上げる。上流が更新されたら削除してよい
+  ws: ">=8.23.4 <9"
